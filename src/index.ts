@@ -1,6 +1,6 @@
 import { faker } from '@faker-js/faker';
 
-import { RedisDatabase } from './MyQueue/index.js';
+import { RedisDatabase } from './MyJobQueue/index.js';
 
 let connectionConfig = {
   host: 'localhost',
