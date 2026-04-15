@@ -1,3 +1,4 @@
+import { EventEmitter } from 'node:events';
 import type { Database } from './DatabaseInterface.js';
 import { Redis } from 'ioredis';
 
@@ -6,13 +7,28 @@ type ConnectionConfig = {
   port: number;
 };
 
-export class RedisDatabase implements Database {
+export class RedisDatabase extends EventEmitter implements Database {
   private connectionConfig: ConnectionConfig;
   private db: Redis;
+  private _isConnected = false;
 
   constructor(connectionConfig: ConnectionConfig) {
+    super();
     this.connectionConfig = connectionConfig;
     this.db = new Redis(this.connectionConfig);
+
+    this.db.on('connect', () => {
+      this._isConnected = true;
+      this.emit('connected');
+    });
+
+    this.db.on('close', () => {
+      this._isConnected = false;
+    });
+
+    this.db.on('error', err => {
+      console.log(`Redis error occured: ${err}`);
+    });
   }
 
   async insert(streamKey: string, data: Record<string, string | number>) {
@@ -98,5 +114,9 @@ export class RedisDatabase implements Database {
 
   async disconnect() {
     await this.db.quit();
+  }
+
+  async isConnected() {
+    return this._isConnected;
   }
 }

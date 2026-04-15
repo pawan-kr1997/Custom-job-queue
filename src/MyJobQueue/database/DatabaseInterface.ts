@@ -1,11 +1,13 @@
 export interface Database {
+  isConnected: () => Promise<boolean>;
   disconnect: () => Promise<void>;
 
   insert: (name: string, data: Record<string, string | number>) => void;
   get: (
     name: string,
     groupName: string,
-    consumerName: string
+    consumerName: string,
+    count?: number
   ) => Promise<
     | {
         id: string;
