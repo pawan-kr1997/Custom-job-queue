@@ -1,3 +1,13 @@
+vi.mock('./BufferedDatabase.js', () => {
+  return {
+    BufferedDatabase: vi.fn(
+      class {
+        constructor(db: any) {}
+      }
+    ),
+  };
+});
+
 vi.mock('./RedisDatabase.js', () => {
   return {
     RedisDatabase: vi.fn(
@@ -8,6 +18,7 @@ vi.mock('./RedisDatabase.js', () => {
   };
 });
 
+import { BufferedDatabase } from './BufferedDatabase.js';
 import { DatabaseFactory } from './DatabaseFactory.js';
 import { RedisDatabase } from './RedisDatabase.js';
 
@@ -22,7 +33,11 @@ describe('DatabaseFactory class behaviour', () => {
     const database = DatabaseFactory.getDatabase(connectionConfig as any);
 
     expect(RedisDatabase).toHaveBeenCalledWith(connectionConfig);
-    expect(database).toBeInstanceOf(RedisDatabase);
+
+    const redisDatabaseInstance = vi.mocked(RedisDatabase).mock.instances[0];
+
+    expect(BufferedDatabase).toHaveBeenCalledWith(redisDatabaseInstance);
+    expect(database).toBeInstanceOf(BufferedDatabase);
   });
 
   it('should throw unhandled dialect error', async () => {
