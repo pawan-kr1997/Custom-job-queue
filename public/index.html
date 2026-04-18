@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="style.css" />
+    <title>Document</title>
+  </head>
+  <body>
+    <div class="container">
+      <div class="graph-container">
+        <div class="legend-item">
+          <span class="dot pending"></span>
+          Pending: <span id="pending-val">-</span>
+        </div>
+
+        <div class="legend-item">
+          <span class="dot success"></span>
+          Success: <span id="success-val">-</span>
+        </div>
+
+        <div class="legend-item">
+          <span class="dot failed"></span>
+          Failed: <span id="failed-val">-</span>
+        </div>
+        <div id="chart"></div>
+      </div>
+      <div class="list-container" id="job-list"></div>
+    </div>
+    <link rel="stylesheet" href="https://unpkg.com/uplot/dist/uPlot.min.css" />
+    <script src="https://unpkg.com/lightweight-charts@4.1.1/dist/lightweight-charts.standalone.production.js"></script>
+    <script src="script.js"></script>
+  </body>
+</html>
