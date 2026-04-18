@@ -1,95 +1,81 @@
-const container = document.getElementById('chart');
+const chart = echarts.init(document.getElementById('chart'));
 
-const chart = LightweightCharts.createChart(container, {
-  width: container.clientWidth,
-  height: container.clientHeight,
-
-  layout: {
-    background: { color: '#ffffff' },
-    textColor: '#6b7280',
+const option = {
+  tooltip: {
+    trigger: 'axis',
   },
 
-  leftPriceScale: {
-    visible: false,
+  legend: {
+    top: 0,
   },
 
-  rightPriceScale: {
-    visible: true,
-    borderColor: '#e5e7eb',
+  xAxis: {
+    type: 'time',
+    splitNumber: 5,
+    axisLabel: {
+      hideOverlap: true,
+    },
   },
 
-  grid: {
-    vertLines: { visible: false },
-    horzLines: { visible: true, color: '#e5e7eb' },
+  yAxis: {
+    type: 'value',
+    position: 'right',
   },
 
-  timeScale: {
-    timeVisible: true,
-    secondsVisible: true,
-    borderColor: '#e5e7eb',
-  },
+  series: [
+    {
+      name: 'Pending',
+      type: 'line',
+      showSymbol: false,
+      smooth: true,
+      lineStyle: { color: '#f59e0b' },
+      itemStyle: { color: '#f59e0b' },
+      data: [],
+    },
+    {
+      name: 'Success',
+      type: 'line',
+      showSymbol: false,
+      smooth: true,
+      lineStyle: { color: '#10b981' },
+      itemStyle: { color: '#10b981' },
+      data: [],
+    },
+    {
+      name: 'Failed',
+      type: 'line',
+      showSymbol: false,
+      smooth: true,
+      lineStyle: { color: '#ef4444' },
+      itemStyle: { color: '#ef4444' },
+      data: [],
+    },
+  ],
+};
 
-  handleScroll: false,
-  handleScale: false,
-});
+chart.setOption(option);
 
-chart.subscribeCrosshairMove(param => {
-  const pending = param.seriesPrices.get(pendingSeries);
-  const success = param.seriesPrices.get(successSeries);
-  const failed = param.seriesPrices.get(failedSeries);
-
-  document.getElementById('pending-val').textContent = pending ?? '-';
-  document.getElementById('success-val').textContent = success ?? '-';
-  document.getElementById('failed-val').textContent = failed ?? '-';
-});
-
-const pendingSeries = chart.addLineSeries({
-  color: '#f59e0b',
-  lineWidth: 1.5,
-  lastValueVisible: false,
-  priceLineVisible: false,
-  lineType: 2,
-});
-
-const successSeries = chart.addLineSeries({
-  color: '#10b981',
-  lineWidth: 1.5,
-  lastValueVisible: false,
-  priceLineVisible: false,
-  lineType: 2,
-});
-
-const failedSeries = chart.addLineSeries({
-  color: '#ef4444',
-  lineWidth: 1.5,
-  lastValueVisible: false,
-  priceLineVisible: false,
-  lineType: 2,
-});
+const WINDOW_SIZE = 20 * 1000;
 
 function addData() {
-  const now = Math.floor(Date.now() / 1000);
+  const now = new Date();
 
-  const pending = Math.floor(Math.random() * 10);
-  const success = Math.floor(Math.random() * 50);
-  const failed = Math.floor(Math.random() * 5);
+  option.series[0].data.push([now, Math.random() * 10]);
+  option.series[1].data.push([now, Math.random() * 50]);
+  option.series[2].data.push([now, Math.random() * 5]);
 
-  // ✅ smooth incremental updates
-  pendingSeries.update({ time: now, value: pending });
-  successSeries.update({ time: now, value: success });
-  failedSeries.update({ time: now, value: failed });
+  const start = new Date(now - WINDOW_SIZE);
+
+  chart.setOption({
+    series: option.series,
+    xAxis: {
+      min: start,
+      max: now,
+    },
+  });
 }
 
-// simulate real-time
 setInterval(addData, 1000);
-
-// handle resize
-window.addEventListener('resize', () => {
-  chart.applyOptions({
-    width: container.clientWidth,
-    height: container.clientHeight,
-  });
-});
 
 //List
 
